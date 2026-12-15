@@ -73,8 +73,20 @@ for(let id of ['cross','mud','globe','after']){
  let patch='<script>(()=>{const base="'+base+'";function url(s){if(typeof s!=="string"||!s.startsWith("/")||s.startsWith("//")||s.startsWith(base))return s;return base+s.slice(1)}const f=window.fetch;window.fetch=(s,...a)=>f(url(s),...a);const x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,s,...a){return x.call(this,m,url(s),...a)};for(const [p,n] of [[HTMLImageElement,"src"],[HTMLScriptElement,"src"],[HTMLLinkElement,"href"]]){let d=Object.getOwnPropertyDescriptor(p.prototype,n);Object.defineProperty(p.prototype,n,{...d,set(v){d.set.call(this,url(v))}})}})()</script>'
  if(!fixed.includes('function url(s)'))fixed=fixed.replace(/<head[^>]*>/i,m=>m+patch)
  }
+ if(id==='cross'&&fixed.includes('modulepreload'))fixed=fixed.replaceAll('return`/`+e','return`/arcade-trails/cross/`+e')
+ if(id==='after')fixed=fixed.replaceAll('./arcade-speed/after/surface/','./surface/').replaceAll('.surface/','./surface/')
  if(fixed!==str)fs.writeFileSync(root+name,fixed)
  }
+}
+if(links.globe){
+ const root='websites'+links.globe,cache={}
+ for(const f of fs.readdirSync(root+'offline-cache',{recursive:true}).filter(f=>f.endsWith('.json'))){
+  const info=JSON.parse(fs.readFileSync(root+'offline-cache/'+f))
+  if(info.url)cache[info.url.replace(/^https?:/,'')]='offline-cache/'+f.slice(0,-5)
+ }
+ const script='function tile(s){if(typeof s!=="string"||!s.includes("/offline/"))return s;let u=new URL("https://"+s.split("/offline/")[1]);for(let k of ["_","ts","callback"])u.searchParams.delete(k);u.searchParams.sort();return tiles[u.href.slice(6)]?base+tiles[u.href.slice(6)]:s}const tiles='+JSON.stringify(cache).replaceAll('<','\\u003c')+';'
+ let f=root+'index.html',s=fs.readFileSync(f,'utf8')
+ if(!s.includes('function tile(s)'))fs.writeFileSync(f,s.replace('function url(s){',()=>script+'function url(s){s=tile(s);'))
 }
 
 EOF
