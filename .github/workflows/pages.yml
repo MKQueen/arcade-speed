@@ -8,7 +8,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       id-token: write
       pages: write
     environment: github-pages
@@ -20,16 +20,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           KEY: ${{ secrets.BUNDLE_KEY }}
+          EXTRA: ${{ secrets.EXTRA_KEY }}
         run: |
           set -euo pipefail
           test -n "$KEY"
-          bash build.sh
-          tar cf - 下载 | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:KEY -out games.enc
-          gh release create sealed-v1 games.enc --title "Encrypted build inputs" --notes "Deployment only"
-          rm -r 下载 websites
+
           gh release download sealed-v1 -p games.enc --clobber
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -in games.enc | tar xf -
           sed -e '/^curl /d' -e '/^mkdir 下载/d' build.sh | bash
+
       - name: Protect public pages
         run: |
           node <<'NODE'
