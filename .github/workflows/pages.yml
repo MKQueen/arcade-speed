@@ -48,6 +48,15 @@ jobs:
           gh release download sealed-v1 -p speedboard-4fd655bb667f.enc --clobber
           mkdir -p websites/arcade-speed/speedboard
           node -e 'const b=require("fs").readFileSync("speedboard-4fd655bb667f.enc"),d=require("crypto").createDecipheriv("aes-256-gcm",Buffer.from(process.env.SPEEDBOARD,"hex"),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));process.stdout.write(Buffer.concat([d.update(b.subarray(28)),d.final()]))' | tar xzf - -C websites/arcade-speed/speedboard
+      - name: Apply Treeline Chinese UI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TREELINE: ${{ secrets.TREELINE_962C6CA44868 }}
+        run: |
+          set -euo pipefail
+          gh release download sealed-v1 -p treeline-962c6ca44868.enc --clobber
+          mkdir -p websites/arcade-speed/treeline
+          node -e 'const b=require("fs").readFileSync("treeline-962c6ca44868.enc"),d=require("crypto").createDecipheriv("aes-256-gcm",Buffer.from(process.env.TREELINE,"hex"),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));process.stdout.write(Buffer.concat([d.update(b.subarray(28)),d.final()]))' | tar xzf - -C websites/arcade-speed/treeline
       - name: Protect public pages
         run: |
           node <<'NODE'
