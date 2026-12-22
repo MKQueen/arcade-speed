@@ -42,12 +42,12 @@ jobs:
       - name: Apply Speedboard Chinese UI
         env:
           GH_TOKEN: ${{ github.token }}
-          SPEEDBOARD: ${{ secrets.SPEEDBOARD_75175D9E3224 }}
+          SPEEDBOARD: ${{ secrets.SPEEDBOARD_6D257D68484A }}
         run: |
           set -euo pipefail
-          gh release download sealed-v1 -p speedboard-75175d9e3224.enc --clobber
+          gh release download sealed-v1 -p speedboard-6d257d68484a.enc --clobber
           mkdir -p websites/arcade-speed/speedboard
-          node -e 'const b=require("fs").readFileSync("speedboard-75175d9e3224.enc"),d=require("crypto").createDecipheriv("aes-256-gcm",Buffer.from(process.env.SPEEDBOARD,"hex"),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));process.stdout.write(Buffer.concat([d.update(b.subarray(28)),d.final()]))' | tar xzf - -C websites/arcade-speed/speedboard
+          node -e 'const b=require("fs").readFileSync("speedboard-6d257d68484a.enc"),d=require("crypto").createDecipheriv("aes-256-gcm",Buffer.from(process.env.SPEEDBOARD,"hex"),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));process.stdout.write(Buffer.concat([d.update(b.subarray(28)),d.final()]))' | tar xzf - -C websites/arcade-speed/speedboard
       - name: Protect public pages
         run: |
           node <<'NODE'
