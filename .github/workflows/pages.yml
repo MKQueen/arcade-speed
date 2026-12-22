@@ -66,6 +66,15 @@ jobs:
           gh release download sealed-v1 -p snowbody-d7e1e74f5609.enc --clobber
           mkdir -p websites/arcade-speed/snowbody
           node -e 'const b=require("fs").readFileSync("snowbody-d7e1e74f5609.enc"),d=require("crypto").createDecipheriv("aes-256-gcm",Buffer.from(process.env.SNOWBODY,"hex"),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));process.stdout.write(Buffer.concat([d.update(b.subarray(28)),d.final()]))' | tar xzf - -C websites/arcade-speed/snowbody
+      - name: Apply Sorpasso Chinese UI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SORPASSO: ${{ secrets.SORPASSO_FFFCB3CE1329 }}
+        run: |
+          set -euo pipefail
+          gh release download sealed-v1 -p sorpasso-fffcb3ce1329.enc --clobber
+          mkdir -p websites/arcade-speed/sorpasso
+          node -e 'const b=require("fs").readFileSync("sorpasso-fffcb3ce1329.enc"),d=require("crypto").createDecipheriv("aes-256-gcm",Buffer.from(process.env.SORPASSO,"hex"),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));process.stdout.write(Buffer.concat([d.update(b.subarray(28)),d.final()]))' | tar xzf - -C websites/arcade-speed/sorpasso
       - name: Protect public pages
         run: |
           node <<'NODE'
